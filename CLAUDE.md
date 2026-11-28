@@ -1,12 +1,12 @@
 # CLAUDE.md - Erik Role Personal Website
 
 ## Overview
-Personal portfolio for Erik Role — a single scrolling page with a broadcast/videoboard aesthetic: giant condensed display type, a broadcast "lower-third" hero signature, credited selected work, and a rundown-sheet experience list. Built with Astro 6, zero client frameworks (no React), hand-rolled CSS with design tokens. Deployed to Cloudflare Pages.
+Personal portfolio for Erik Role — a single scrolling page with a broadcast/videoboard aesthetic: giant condensed display type, a broadcast "lower-third" hero signature, credited selected work, and a rundown-sheet experience list. Built with Astro 7, zero client frameworks (no React), hand-rolled CSS with design tokens. Deployed to Cloudflare Pages.
 
 **URL**: https://erikrole.com
 
 ## Tech Stack
-- **Framework**: Astro 6.x (static SSG), no UI framework — all `.astro` components
+- **Framework**: Astro 7.x (static SSG; requires Node >=22.23.4; `compressHTML: true` keeps v6 whitespace handling), no UI framework — all `.astro` components
 - **Styling**: Plain CSS custom properties in `src/styles/globals.css` — `oklch()` color tokens, light + dark themes (no Tailwind, no shadcn, no Radix)
 - **Fonts**: Self-hosted from `/fonts/` — Anton (display), Archivo variable 400–700 (body), IBM Plex Mono 400/500 (utility/labels)
 - **Client JS**: Two tiny inlined scripts in `Layout.astro` (theme bootstrap + toggle/scroll listeners). No framework bundle ships.
