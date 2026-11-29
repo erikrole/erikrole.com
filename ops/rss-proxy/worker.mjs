@@ -1,6 +1,6 @@
 const PUBLIC_ORIGIN = 'https://rss.erikrole.com';
 const UPSTREAM_ORIGIN = 'https://reader.miniflux.app';
-const EDGE_COOKIES = /^(?:CF_Authorization|CF_AppSession|__cf_bm|cf_clearance)$/i;
+const MINIFLUX_COOKIE = /^(?:MinifluxSessionID|MinifluxPreferences)=/;
 
 function isReaderApi(path) {
   return /^\/(?:v1|fever)(?:\/|$)/.test(path)
@@ -24,7 +24,9 @@ export async function proxyReader(request, transport = fetch) {
   const headers = new Headers(request.headers);
   for (const name of [...headers.keys()]) if (name.toLowerCase().startsWith('cf-access-')) headers.delete(name);
   for (const name of ['host', 'cf-access-jwt-assertion', 'cf-access-authenticated-user-email', 'cf-authorization', 'x-forwarded-host']) headers.delete(name);
-  const cookies = (headers.get('cookie') || '').split(';').map((v) => v.trim()).filter((v) => v && !EDGE_COOKIES.test(v.split('=', 1)[0]));
+  const cookies = (headers.get('cookie') || '').split(';')
+    .map((cookie) => cookie.trim())
+    .filter((cookie) => MINIFLUX_COOKIE.test(cookie));
   if (cookies.length) headers.set('cookie', cookies.join('; ')); else headers.delete('cookie');
   if (headers.get('origin') === PUBLIC_ORIGIN) headers.set('origin', UPSTREAM_ORIGIN);
   const referer = headers.get('referer');
