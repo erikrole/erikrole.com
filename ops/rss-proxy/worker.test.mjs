@@ -6,6 +6,18 @@ test('keeps API method, path, query and provider credentials; strips Cloudflare 
   assert.equal(req.url,'https://reader.miniflux.app/v1/entries?status=unread');assert.equal(req.method,'POST');assert.equal(await req.text(),'{}');assert.equal(req.headers.get('authorization'),'Basic synthetic');assert.equal(req.headers.get('x-auth-token'),'synthetic-api');assert.equal(req.headers.get('cookie'),'MinifluxSessionID=synthetic');assert.equal(req.headers.get('cf-access-jwt-assertion'),null);assert.equal(req.headers.get('cf-access-client-id'),null);assert.equal(req.headers.get('cf-access-client-secret'),null);assert.equal(req.headers.get('origin'),'https://reader.miniflux.app');assert.equal(req.redirect,'manual');assert.equal(options.cf.cacheTtl,0);return new Response('{}',{headers:{'cache-control':'public,max-age=60'}});
  });assert.equal(res.headers.get('cache-control'),'private, no-store');
 });
+test('forwards only Miniflux cookies and omits an empty Cookie header', async () => {
+ const unrelated = 'portfolio_session=private; CF_Authorization=edge; CF_AppSession=edge; __cf_bm=edge; cf_clearance=edge';
+ const allowed = 'MinifluxSessionID=user; MinifluxPreferences=app==';
+ for (const [cookie, expected] of [[unrelated, null], [unrelated + '; ' + allowed, allowed]]) {
+  let forwarded;
+  await proxyReader(new Request('https://rss.erikrole.com/v1/me', { headers: { cookie } }), async (req) => {
+   forwarded = req.headers.get('cookie');
+   return new Response('ok');
+  });
+  assert.equal(forwarded, expected);
+ }
+});
 test('keeps API redirects on the custom host and strips the provider cookie domain',async()=>{
  const res=await proxyReader(new Request('https://rss.erikrole.com/fever'),async()=>new Response(null,{status:301,headers:{location:'https://reader.miniflux.app/fever/','set-cookie':'MinifluxSessionID=synthetic; Path=/; Domain=reader.miniflux.app; Secure; HttpOnly; SameSite=Lax'}}));
  assert.equal(res.headers.get('location'),'https://rss.erikrole.com/fever/');assert.equal(res.headers.get('set-cookie'),'MinifluxSessionID=synthetic; Path=/; Secure; HttpOnly; SameSite=Lax');
